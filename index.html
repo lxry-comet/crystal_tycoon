@@ -2,7 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c1b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Crystal Core — бесконечная добыча</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -21,13 +25,15 @@
     --green:#5dffa1;
     --red:#ff5d6c;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select:none;}
-  html,body{height:100%; margin:0; overflow:hidden;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select:none; touch-action:manipulation;}
+  html,body{height:100%; margin:0; overflow:hidden; overscroll-behavior:none;}
   body{
     font-family:'Nunito', sans-serif;
     background: radial-gradient(ellipse at 50% -10%, #1a2050 0%, var(--bg-deep) 55%);
     color:var(--text-light);
-    position:relative;
+    position:fixed; inset:0;
+    height:100dvh; width:100%;
+    overscroll-behavior:none;
   }
   #stars{position:fixed; inset:0; z-index:0; pointer-events:none;}
   .hexbg{
@@ -38,13 +44,13 @@
     background-size: 60px 104px;
   }
 
-  #app{position:relative; z-index:1; height:100%; display:flex; flex-direction:column; max-width:520px; margin:0 auto;}
+  #app{position:relative; z-index:1; height:100dvh; display:flex; flex-direction:column; max-width:520px; margin:0 auto; overflow:hidden;}
 
   /* ---------- HEADER ---------- */
   header{
-    padding:10px 14px 6px;
+    padding:calc(8px + env(safe-area-inset-top)) 14px 6px;
     display:flex; align-items:center; justify-content:space-between;
-    flex-shrink:0;
+    flex-shrink:0; gap:6px; flex-wrap:wrap;
   }
   .brand{
     font-family:'Baloo 2', sans-serif; font-weight:800; font-size:20px;
@@ -65,7 +71,7 @@
     text-align:center; padding:2px 10px 4px; flex-shrink:0;
   }
   #crystalCount{
-    font-family:'Baloo 2', sans-serif; font-weight:800; font-size:38px; line-height:1;
+    font-family:'Baloo 2', sans-serif; font-weight:800; font-size:clamp(28px,9vw,38px); line-height:1;
     color:var(--cyan);
     text-shadow:0 0 18px rgba(76,243,255,.55), 0 0 40px rgba(76,243,255,.25);
     transition: transform .08s;
@@ -91,7 +97,7 @@
   /* ---------- CLICK ZONE ---------- */
   .click-zone{
     flex:1 1 auto; display:flex; align-items:center; justify-content:center;
-    position:relative; min-height:160px;
+    position:relative; min-height:130px;
   }
   #floaters{position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:3;}
   .floater{
@@ -116,7 +122,7 @@
   }
 
   #coreBtn{
-    width:180px; height:180px; border:none; cursor:pointer; position:relative;
+    width:clamp(140px,42vw,180px); height:clamp(140px,42vw,180px); border:none; cursor:pointer; position:relative;
     background:none; padding:0; -webkit-tap-highlight-color:transparent; z-index:2;
   }
   .core-ring{
@@ -197,7 +203,7 @@
   }
 
   /* ---------- PANELS ---------- */
-  main{flex:1 1 auto; overflow-y:auto; padding:10px 12px 90px; -webkit-overflow-scrolling:touch;}
+  main{flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; padding:10px 12px calc(24px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling:touch;}
   main::-webkit-scrollbar{width:5px;}
   main::-webkit-scrollbar-thumb{background:var(--border); border-radius:5px;}
   .panel{display:none;}
@@ -314,6 +320,83 @@
   }
   .btn-danger{ border-color:rgba(255,93,108,.5); color:var(--red); }
 
+  /* ---------- FLEET / CARDS / BATTLE ---------- */
+  .fleet-summary{
+    display:flex; align-items:center; gap:10px; background:linear-gradient(160deg, rgba(76,243,255,.1), rgba(139,111,255,.08));
+    border:1px solid rgba(76,243,255,.3); border-radius:16px; padding:12px 14px; margin-bottom:10px;
+  }
+  .fleet-summary .fp-val{ font-family:'Baloo 2', sans-serif; font-weight:800; font-size:22px; color:var(--cyan); text-shadow:0 0 12px rgba(76,243,255,.5); }
+  .fleet-summary .fp-lbl{ font-size:11px; color:var(--text-dim); }
+  .nanite-pill{
+    margin-left:auto; display:flex; align-items:center; gap:5px; background:var(--bg-panel);
+    border:1px solid var(--border); border-radius:14px; padding:5px 10px; font-weight:800; font-size:12.5px; color:var(--green);
+  }
+
+  .subtabs{ display:flex; gap:6px; margin-bottom:10px; }
+  .subtabs button{
+    flex:1; padding:8px 4px; border-radius:12px; border:1px solid var(--border); background:var(--bg-panel);
+    color:var(--text-dim); font-family:'Baloo 2', sans-serif; font-weight:700; font-size:12px; cursor:pointer;
+  }
+  .subtabs button.active{ background:linear-gradient(135deg, rgba(76,243,255,.2), rgba(139,111,255,.2)); color:var(--text-light); border-color:rgba(76,243,255,.4); }
+  .subpanel{ display:none; }
+  .subpanel.active{ display:block; animation:fadeIn .18s ease-out; }
+
+  .ship-card{ cursor:pointer; }
+  .ship-card.affordable{ border-color:rgba(93,255,161,.55); box-shadow:0 0 14px rgba(93,255,161,.12); }
+  .ship-card.maxed{ border-color:rgba(255,201,77,.5); }
+  .ship-stats{ display:flex; gap:8px; margin-top:2px; font-size:10.5px; color:var(--text-dim); }
+  .ship-stats span{ color:var(--text-light); font-weight:700; }
+  .ship-lvl{
+    font-family:'Baloo 2', sans-serif; font-size:13px; font-weight:800; color:var(--purple);
+    background:rgba(139,111,255,.1); border-radius:8px; padding:1px 8px; display:inline-block; margin-top:2px;
+  }
+
+  .capsule-box{
+    text-align:center; background:linear-gradient(160deg, rgba(255,201,77,.14), rgba(255,79,203,.08));
+    border:1px solid rgba(255,201,77,.4); border-radius:18px; padding:18px 14px; margin-bottom:12px;
+  }
+  .capsule-box .cap-emoji{ font-size:44px; animation:coreFloat 3s ease-in-out infinite; display:inline-block; }
+  .capsule-box p{ color:var(--text-dim); font-size:12.5px; margin:6px 0 12px; }
+
+  .card-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .pilot-card{
+    background:var(--bg-panel); border:2px solid var(--border); border-radius:14px; padding:10px 6px;
+    text-align:center; cursor:pointer; position:relative;
+  }
+  .pilot-card.locked{ opacity:.35; filter:grayscale(.7); cursor:default; }
+  .pilot-card.rarity-common{ border-color:#6b7394; }
+  .pilot-card.rarity-rare{ border-color:var(--cyan); box-shadow:0 0 10px rgba(76,243,255,.25); }
+  .pilot-card.rarity-epic{ border-color:var(--purple); box-shadow:0 0 12px rgba(139,111,255,.35); }
+  .pilot-card.rarity-legendary{ border-color:var(--gold); box-shadow:0 0 16px rgba(255,201,77,.5); }
+  .pilot-card .p-ico{ font-size:26px; }
+  .pilot-card .p-name{ font-family:'Baloo 2', sans-serif; font-weight:700; font-size:10.5px; margin-top:4px; line-height:1.2; min-height:24px; }
+  .pilot-card .p-lvl{ font-size:10px; color:var(--gold); font-weight:800; margin-top:3px; }
+  .pilot-card .p-shards{ font-size:9px; color:var(--text-dim); margin-top:2px; }
+  .pilot-card .p-bar{ height:4px; background:var(--bg-panel-light); border-radius:3px; margin-top:4px; overflow:hidden; }
+  .pilot-card .p-bar-fill{ height:100%; background:linear-gradient(90deg, var(--cyan), var(--purple)); }
+
+  .energy-row{ display:flex; align-items:center; gap:10px; margin-bottom:12px; background:var(--bg-panel); border:1px solid var(--border); border-radius:14px; padding:10px 14px; }
+  .energy-dots{ display:flex; gap:4px; }
+  .energy-dot{ width:14px; height:14px; border-radius:50%; background:var(--bg-panel-light); border:1px solid var(--border); }
+  .energy-dot.filled{ background:var(--green); box-shadow:0 0 8px var(--green); border-color:var(--green); }
+  .energy-txt{ font-size:11px; color:var(--text-dim); margin-left:auto; text-align:right; }
+
+  .sector-card{ cursor:pointer; }
+  .sector-card.locked{ opacity:.4; filter:grayscale(.6); cursor:default; }
+  .sector-card.disabled{ opacity:.5; cursor:default; }
+  .sector-power{ font-size:10.5px; color:var(--red); margin-top:1px; }
+  .sector-power.ok{ color:var(--green); }
+  .sector-reward{ font-size:10.5px; color:var(--gold); margin-top:1px; }
+
+  .battle-modal .vs-row{ display:flex; align-items:center; justify-content:center; gap:14px; margin:10px 0 16px; }
+  .battle-modal .vs-side{ text-align:center; font-size:40px; }
+  .battle-modal .vs-txt{ font-family:'Baloo 2', sans-serif; font-weight:800; color:var(--text-dim); font-size:14px; }
+  .battle-bar-track{ height:14px; border-radius:8px; background:var(--bg-panel-light); overflow:hidden; margin:6px 0 14px; border:1px solid var(--border); }
+  .battle-bar-fill{ height:100%; width:50%; background:linear-gradient(90deg, var(--cyan), var(--green)); transition:width 1.3s cubic-bezier(.2,.8,.3,1); }
+  .battle-result{ font-family:'Baloo 2', sans-serif; font-size:20px; font-weight:800; margin:6px 0; }
+  .battle-result.win{ color:var(--green); }
+  .battle-result.lose{ color:var(--red); }
+
   /* ---------- MODAL ---------- */
   .overlay{
     position:fixed; inset:0; z-index:40; background:rgba(6,7,16,.75);
@@ -385,6 +468,7 @@
   <nav class="tabs">
     <button data-tab="gens" class="active">⛏️ Добыча</button>
     <button data-tab="upgs">⚡ Улучш.</button>
+    <button data-tab="fleet">🚀 Флот</button>
     <button data-tab="prestige">🌌 Варп</button>
     <button data-tab="quests">🎯 Квесты</button>
     <button data-tab="achs">🏆 Награды</button>
@@ -403,6 +487,39 @@
 
     <div class="panel" id="panel-upgs">
       <div id="upgList"></div>
+    </div>
+
+    <div class="panel" id="panel-fleet">
+      <div class="fleet-summary">
+        <div>
+          <div class="fp-val" id="fleetPowerVal">0</div>
+          <div class="fp-lbl">Мощь флота · бонус к добыче <span id="fleetBonusVal">+0%</span></div>
+        </div>
+        <div class="nanite-pill">⚙️ <span id="naniteVal">0</span></div>
+      </div>
+      <div class="subtabs">
+        <button data-sub="ships" class="active">🛩️ Корабли</button>
+        <button data-sub="cards">🃏 Карты</button>
+        <button data-sub="battle">⚔️ Бой</button>
+      </div>
+      <div class="subpanel active" id="sub-ships">
+        <div id="shipList"></div>
+      </div>
+      <div class="subpanel" id="sub-cards">
+        <div class="capsule-box">
+          <span class="cap-emoji">🎁</span>
+          <p>Открой капсулу и получи случайного пилота, усиливающего добычу, флот и бои</p>
+          <button class="glow-btn" id="btnCapsule">Открыть капсулу — <span id="capsuleCost">0</span> 💎</button>
+        </div>
+        <div class="card-grid" id="cardGrid"></div>
+      </div>
+      <div class="subpanel" id="sub-battle">
+        <div class="energy-row">
+          <div class="energy-dots" id="energyDots"></div>
+          <div class="energy-txt" id="energyTxt">5/5</div>
+        </div>
+        <div id="sectorList"></div>
+      </div>
     </div>
 
     <div class="panel" id="panel-prestige">
@@ -519,7 +636,10 @@ const ACHIEVEMENTS = [
   { id:"a11", name:"Коллекционер",   icon:"📦", desc:"Все установки открыты", check:s=>s.generators.every(g=>g.count>0) },
   { id:"a12", name:"Легенда",        icon:"🏆", desc:"100 звёздной пыли",  check:s=>s.stardust>=100 },
   { id:"a13", name:"Ловец удачи",    icon:"🌟", desc:"Поймай золотой кристалл", check:s=>s.goldenCaughtCount>=1 },
-  { id:"a14", name:"Мастер комбо",   icon:"🎯", desc:"Комбо x20 подряд",   check:s=>s.bestCombo>=20 }
+  { id:"a14", name:"Мастер комбо",   icon:"🎯", desc:"Комбо x20 подряд",   check:s=>s.bestCombo>=20 },
+  { id:"a15", name:"Командир флота", icon:"🚀", desc:"Открой 3 корабля",   check:s=>s.ships.filter(x=>x.unlocked).length>=3 },
+  { id:"a16", name:"Коллекционер карт", icon:"🃏", desc:"Собери 6 пилотов", check:s=>Object.keys(s.cards).length>=6 },
+  { id:"a17", name:"Победитель",     icon:"⚔️", desc:"Выиграй 10 боёв",    check:s=>s.battleWins>=10 }
 ];
 
 const QUESTS = [
@@ -530,8 +650,52 @@ const QUESTS = [
   { id:"q5", name:"Разогнался",      icon:"🔥", desc:"Набери комбо x10 подряд",   check:s=>s.bestCombo>=10, reward:{crystals:8000} },
   { id:"q6", name:"Охотник за удачей",icon:"🌟", desc:"Поймай золотой кристалл",  check:s=>s.goldenCaughtCount>=1, reward:{crystals:8000} },
   { id:"q7", name:"Первый прыжок",   icon:"🌌", desc:"Соверши варп-прыжок",       check:s=>s.prestigeCount>=1, reward:{stardust:5} },
-  { id:"q8", name:"Мощный поток",    icon:"⚙️", desc:"Достигни 10 💎/сек",        check:s=>s.bestCps>=10, reward:{crystals:3000} }
+  { id:"q8", name:"Мощный поток",    icon:"⚙️", desc:"Достигни 10 💎/сек",        check:s=>s.bestCps>=10, reward:{crystals:3000} },
+  { id:"q9", name:"Первый корабль",  icon:"🛩️", desc:"Открой первый корабль",     check:s=>s.ships.some(x=>x.unlocked), reward:{crystals:5000} },
+  { id:"q10", name:"Первый пилот",   icon:"🃏", desc:"Открой капсулу с пилотом",  check:s=>Object.keys(s.cards).length>=1, reward:{crystals:5000} },
+  { id:"q11", name:"Первая победа",  icon:"⚔️", desc:"Выиграй бой в секторе",     check:s=>s.battleWins>=1, reward:{crystals:5000} }
 ];
+
+const SHIPS = [
+  { id:0, name:"Комета",   icon:"🛩️", unlockCost:2000,    atk:10,   hp:40,    naniteBase:20   },
+  { id:1, name:"Шершень",  icon:"🚀", unlockCost:16000,   atk:35,   hp:150,   naniteBase:80   },
+  { id:2, name:"Титан",    icon:"🛸", unlockCost:130000,  atk:140,  hp:600,   naniteBase:320  },
+  { id:3, name:"Голиаф",   icon:"🛰️", unlockCost:1.1e6,   atk:550,  hp:2400,  naniteBase:1300 },
+  { id:4, name:"Феникс",   icon:"🔥", unlockCost:9e6,     atk:2200, hp:9600,  naniteBase:5000 },
+  { id:5, name:"Левиафан", icon:"🌌", unlockCost:8e7,     atk:9000, hp:38000, naniteBase:20000}
+];
+const SHIP_LVL_GROWTH = 1.18;
+
+const CARDS = [
+  { id:"c1", name:"Пилот-новичок", icon:"🧑‍🚀", rarity:"common",    effect:"click",  perLvl:0.02 },
+  { id:"c2", name:"Штурман",       icon:"🧭", rarity:"common",    effect:"cps",    perLvl:0.02 },
+  { id:"c3", name:"Механик",       icon:"🔧", rarity:"common",    effect:"nanite", perLvl:0.03 },
+  { id:"c4", name:"Разведчик",     icon:"🔭", rarity:"common",    effect:"crit",   perLvl:0.005 },
+  { id:"c5", name:"Кладоискатель", icon:"🗝️", rarity:"common",    effect:"luck",   perLvl:0.03 },
+  { id:"c6", name:"Связист",       icon:"📡", rarity:"common",    effect:"energy", perLvl:0.02 },
+  { id:"r1", name:"Ас пилот",      icon:"🎖️", rarity:"rare",      effect:"fleetatk", perLvl:0.05 },
+  { id:"r2", name:"Оружейник",     icon:"🛡️", rarity:"rare",      effect:"fleethp",  perLvl:0.05 },
+  { id:"r3", name:"Квант-штурман", icon:"🌀", rarity:"rare",      effect:"cps",    perLvl:0.04 },
+  { id:"e1", name:"Капитан",       icon:"⭐", rarity:"epic",      effect:"both",   perLvl:0.08 },
+  { id:"e2", name:"Адмирал",       icon:"🎯", rarity:"epic",      effect:"fleetatk",perLvl:0.10 },
+  { id:"l1", name:"Хранитель ядра",icon:"👑", rarity:"legendary", effect:"all",    perLvl:0.15 }
+];
+const RARITY_WEIGHTS = { common:60, rare:25, epic:12, legendary:3 };
+const RARITY_SHARDS  = { common:3, rare:5, epic:8, legendary:15 };
+const RARITY_NAME    = { common:"Обычная", rare:"Редкая", epic:"Эпическая", legendary:"Легендарная" };
+
+const SECTORS = [
+  { id:0, name:"Астероидное поле",     icon:"☄️", power:45,     rewardCr:300,     rewardNan:10,     capsuleChance:0.05 },
+  { id:1, name:"Пиратский конвой",     icon:"🏴", power:230,    rewardCr:2000,    rewardNan:40,     capsuleChance:0.08 },
+  { id:2, name:"Заброшенная станция",  icon:"🏚️", power:1350,   rewardCr:15000,   rewardNan:150,    capsuleChance:0.10 },
+  { id:3, name:"Флот мятежников",      icon:"⚔️", power:7500,   rewardCr:90000,   rewardNan:700,    capsuleChance:0.12 },
+  { id:4, name:"Кристальный страж",    icon:"💠", power:37000,  rewardCr:500000,  rewardNan:3000,   capsuleChance:0.15 },
+  { id:5, name:"Тёмный крейсер",       icon:"🖤", power:180000, rewardCr:3e6,     rewardNan:15000,  capsuleChance:0.18 },
+  { id:6, name:"Пришельцы-жнецы",      icon:"👽", power:900000, rewardCr:2e7,     rewardNan:70000,  capsuleChance:0.20 },
+  { id:7, name:"Древний левиафан",     icon:"🐉", power:4.5e6,  rewardCr:1.5e8,   rewardNan:400000, capsuleChance:0.25 }
+];
+const ENERGY_MAX = 5;
+const ENERGY_REGEN_SEC = 300;
 
 function totalGenCount(s){ return s.generators.reduce((a,g)=>a+g.count,0); }
 
@@ -555,7 +719,14 @@ function freshState(){
     bestCombo:0, goldenCaughtCount:0, bestCps:0, playTimeSec:0,
     loginStreak:0, lastLoginDate:null,
     settings:{ sound:true, vibration:true, particles:true },
-    buff:null
+    buff:null,
+    nanites:0,
+    ships: SHIPS.map(()=>({ unlocked:false, level:0 })),
+    cards: {},
+    capsulesBought:0,
+    energy: ENERGY_MAX, lastEnergyTs: Date.now(),
+    defeatedSectors: [],
+    battleWins:0
   };
 }
 
@@ -597,6 +768,16 @@ function normalizeState(parsed){
   if(Array.isArray(parsed.generators)){
     parsed.generators.forEach((g,i)=>{ if(fresh.generators[i]) fresh.generators[i].count = g.count||0; });
   }
+  fresh.nanites = parsed.nanites ?? 0;
+  if(Array.isArray(parsed.ships)){
+    parsed.ships.forEach((s,i)=>{ if(fresh.ships[i]) fresh.ships[i] = { unlocked: !!s.unlocked, level: s.level||0 }; });
+  }
+  fresh.cards = parsed.cards ?? {};
+  fresh.capsulesBought = parsed.capsulesBought ?? 0;
+  fresh.energy = parsed.energy ?? ENERGY_MAX;
+  fresh.lastEnergyTs = parsed.lastEnergyTs ?? Date.now();
+  fresh.defeatedSectors = parsed.defeatedSectors ?? [];
+  fresh.battleWins = parsed.battleWins ?? 0;
   return fresh;
 }
 
@@ -637,18 +818,54 @@ function nextMilestone(count){
   return MILESTONES.find(m=>m>count) || null;
 }
 
+function cardLevel(id){ return (state.cards[id] && state.cards[id].level) || 0; }
+function cardBonus(effect){
+  let sum = 0;
+  CARDS.forEach(c=>{
+    const lvl = cardLevel(c.id);
+    if(lvl<=0) return;
+    if(c.effect===effect) sum += c.perLvl*lvl;
+    if(c.effect==="both" && (effect==="click"||effect==="cps")) sum += c.perLvl*lvl;
+    if(c.effect==="all") sum += c.perLvl*lvl;
+  });
+  return sum;
+}
+function fleetPower(){
+  let atk=0, hp=0;
+  SHIPS.forEach((s,i)=>{
+    const own = state.ships[i];
+    if(!own || !own.unlocked) return;
+    const lvlMult = 1 + own.level*0.15;
+    atk += s.atk*lvlMult;
+    hp += s.hp*lvlMult;
+  });
+  atk *= (1 + cardBonus("fleetatk"));
+  hp *= (1 + cardBonus("fleethp"));
+  return { atk, hp, total: atk + hp*0.5 };
+}
+function fleetMultiplier(){
+  return 1 + fleetPower().total/50000;
+}
+
 function globalMultiplier(){
   let mult = 1;
   mult *= (1 + state.stardust * 0.02);
   UPGRADES.forEach(u=>{ if(u.type==="global" && state.upgradesBought.includes(u.id)) mult *= u.mult; });
   mult *= (1 + state.achievements.length * 0.01);
+  mult *= (1 + cardBonus("cps"));
+  mult *= fleetMultiplier();
   return mult;
 }
 function clickMultiplier(){
   let mult = 1;
   UPGRADES.forEach(u=>{ if(u.type==="click" && state.upgradesBought.includes(u.id)) mult *= u.mult; });
+  mult *= (1 + cardBonus("click"));
   return mult;
 }
+function critChance(){ return Math.min(0.5, 0.06 + cardBonus("crit")); }
+function naniteGainMultiplier(){ return 1 + cardBonus("nanite"); }
+function capsuleLuckBonus(){ return cardBonus("luck"); }
+function energyRegenSeconds(){ return ENERGY_REGEN_SEC / (1 + cardBonus("energy")); }
 function buffProdMultiplier(){
   return (state.buff && state.buff.type==="overdrive") ? 4 : 1;
 }
@@ -721,6 +938,15 @@ const toastEl = $("#toast");
 const comboLabelEl = $("#comboLabel");
 const buffChipEl = $("#buffChip");
 const flashOverlay = $("#flashOverlay");
+const shipListEl = $("#shipList");
+const cardGridEl = $("#cardGrid");
+const sectorListEl = $("#sectorList");
+const fleetPowerVal = $("#fleetPowerVal");
+const fleetBonusVal = $("#fleetBonusVal");
+const naniteValEl = $("#naniteVal");
+const capsuleCostEl = $("#capsuleCost");
+const energyDotsEl = $("#energyDots");
+const energyTxtEl = $("#energyTxt");
 
 /* ================= RENDER ================= */
 function renderTopBar(){
@@ -852,6 +1078,249 @@ function renderStats(){
   $("#statBestCps").textContent = formatNum(state.bestCps);
 }
 
+function shipUnlockCost(i){ return SHIPS[i].unlockCost; }
+function shipUpgradeCost(i){
+  const s = state.ships[i];
+  return Math.ceil(SHIPS[i].naniteBase * Math.pow(SHIP_LVL_GROWTH, s.level));
+}
+function renderFleetSummary(){
+  const fp = fleetPower();
+  fleetPowerVal.textContent = formatNum(fp.total);
+  fleetBonusVal.textContent = "+" + Math.round((fleetMultiplier()-1)*100) + "%";
+  naniteValEl.textContent = formatNum(state.nanites);
+}
+function renderShips(){
+  shipListEl.innerHTML = "";
+  SHIPS.forEach((s,i)=>{
+    const own = state.ships[i];
+    const card = document.createElement("div");
+    if(!own.unlocked){
+      const afford = state.crystals >= s.unlockCost;
+      card.className = "card-base ship-card " + (afford?"affordable":"");
+      card.innerHTML = `
+        <div class="gen-ico">${s.icon}</div>
+        <div class="gen-info">
+          <div class="gen-name">${s.name}</div>
+          <div class="ship-stats">⚔️ <span>${formatNum(s.atk)}</span> · ❤️ <span>${formatNum(s.hp)}</span></div>
+          <div class="gen-sub">Заблокирован</div>
+        </div>
+        <div class="gen-buy"><div class="gen-cost">${formatNum(s.unlockCost)} 💎</div></div>`;
+      card.addEventListener("click", ()=> unlockShip(i));
+    } else {
+      const cost = shipUpgradeCost(i);
+      const afford = state.nanites >= cost;
+      card.className = "card-base ship-card " + (afford?"affordable":"");
+      const lvlMult = 1+own.level*0.15;
+      card.innerHTML = `
+        <div class="gen-ico">${s.icon}</div>
+        <div class="gen-info">
+          <div class="gen-name">${s.name}</div>
+          <div class="ship-stats">⚔️ <span>${formatNum(s.atk*lvlMult)}</span> · ❤️ <span>${formatNum(s.hp*lvlMult)}</span></div>
+          <div class="ship-lvl">Ур. ${own.level}</div>
+        </div>
+        <div class="gen-buy"><div class="gen-cost">${formatNum(cost)} ⚙️</div></div>`;
+      card.addEventListener("click", ()=> upgradeShip(i));
+    }
+    shipListEl.appendChild(card);
+  });
+}
+function unlockShip(i){
+  const s = SHIPS[i];
+  if(state.ships[i].unlocked || state.crystals < s.unlockCost) return shake(shipListEl);
+  ensureAudio();
+  state.crystals -= s.unlockCost;
+  state.ships[i].unlocked = true;
+  sfxBuy(); burstConfetti();
+  showToast("🚀 Новый корабль: " + s.name);
+  checkAchievements(); renderAll(); saveState();
+}
+function upgradeShip(i){
+  const cost = shipUpgradeCost(i);
+  if(state.nanites < cost) return shake(shipListEl);
+  ensureAudio();
+  state.nanites -= cost;
+  state.ships[i].level += 1;
+  sfxBuy();
+  renderAll(); saveState();
+}
+
+function capsuleCost(){ return Math.ceil(1500 * Math.pow(1.06, state.capsulesBought)); }
+function rollRarity(){
+  const luck = capsuleLuckBonus();
+  const w = {
+    common: Math.max(5, RARITY_WEIGHTS.common - luck*40),
+    rare: RARITY_WEIGHTS.rare,
+    epic: RARITY_WEIGHTS.epic + luck*25,
+    legendary: RARITY_WEIGHTS.legendary + luck*15
+  };
+  const total = w.common+w.rare+w.epic+w.legendary;
+  let r = Math.random()*total;
+  for(const key of ["common","rare","epic","legendary"]){
+    if(r < w[key]) return key;
+    r -= w[key];
+  }
+  return "common";
+}
+function openCapsule(){
+  const cost = capsuleCost();
+  if(state.crystals < cost) return shake(cardGridEl);
+  ensureAudio();
+  state.crystals -= cost;
+  state.capsulesBought += 1;
+  const rarity = rollRarity();
+  const pool = CARDS.filter(c=>c.rarity===rarity);
+  const card = pool[Math.floor(Math.random()*pool.length)];
+  const owned = state.cards[card.id];
+  let msg;
+  if(!owned){
+    state.cards[card.id] = { level:1, shards:0 };
+    msg = "🃏 Новый пилот: " + card.name + " (" + RARITY_NAME[rarity] + ")";
+  } else {
+    owned.shards += RARITY_SHARDS[rarity];
+    msg = "🔁 Дубликат: " + card.name + " +" + RARITY_SHARDS[rarity] + " осколков";
+  }
+  sfxGolden(); burstConfetti();
+  showToast(msg);
+  checkAchievements();
+  renderAll(); saveState();
+}
+function shardsNeeded(level){ return level*3; }
+function levelCard(id){
+  const owned = state.cards[id];
+  if(!owned) return;
+  const need = shardsNeeded(owned.level);
+  if(owned.shards < need) return shake(cardGridEl);
+  ensureAudio();
+  owned.shards -= need;
+  owned.level += 1;
+  sfxBuy();
+  renderAll(); saveState();
+}
+function renderCards(){
+  capsuleCostEl.textContent = formatNum(capsuleCost());
+  cardGridEl.innerHTML = "";
+  CARDS.forEach(c=>{
+    const owned = state.cards[c.id];
+    const el = document.createElement("div");
+    if(!owned){
+      el.className = "pilot-card locked rarity-"+c.rarity;
+      el.innerHTML = `<div class="p-ico">❔</div><div class="p-name">???</div><div class="p-shards">${RARITY_NAME[c.rarity]}</div>`;
+    } else {
+      const need = shardsNeeded(owned.level);
+      const pct = Math.min(100, Math.round(owned.shards/need*100));
+      el.className = "pilot-card rarity-"+c.rarity;
+      el.innerHTML = `
+        <div class="p-ico">${c.icon}</div>
+        <div class="p-name">${c.name}</div>
+        <div class="p-lvl">Ур. ${owned.level}</div>
+        <div class="p-shards">${owned.shards}/${need} 🔹</div>
+        <div class="p-bar"><div class="p-bar-fill" style="width:${pct}%"></div></div>`;
+      el.addEventListener("click", ()=> levelCard(c.id));
+    }
+    cardGridEl.appendChild(el);
+  });
+}
+
+function renderEnergy(){
+  energyDotsEl.innerHTML = "";
+  for(let i=0;i<ENERGY_MAX;i++){
+    const dot = document.createElement("div");
+    dot.className = "energy-dot" + (i<state.energy ? " filled":"");
+    energyDotsEl.appendChild(dot);
+  }
+  if(state.energy >= ENERGY_MAX){
+    energyTxtEl.textContent = state.energy + "/" + ENERGY_MAX + " · полная";
+  } else {
+    const remain = Math.max(0, energyRegenSeconds() - (Date.now()-state.lastEnergyTs)/1000);
+    const m = Math.floor(remain/60), sec = Math.floor(remain%60);
+    energyTxtEl.textContent = state.energy + "/" + ENERGY_MAX + " · след. через " + m + ":" + String(sec).padStart(2,"0");
+  }
+}
+function sectorUnlocked(i){ return i===0 || state.defeatedSectors.includes(i-1); }
+function renderSectors(){
+  sectorListEl.innerHTML = "";
+  SECTORS.forEach((sec,i)=>{
+    const unlocked = sectorUnlocked(i);
+    const fp = fleetPower().total;
+    const winnable = fp > sec.power*0.3;
+    const el = document.createElement("div");
+    el.className = "card-base sector-card " + (!unlocked?"locked":(state.energy<=0?"disabled":""));
+    el.innerHTML = `
+      <div class="gen-ico">${sec.icon}</div>
+      <div class="gen-info">
+        <div class="gen-name">${sec.name}${state.defeatedSectors.includes(i)?" ✅":""}</div>
+        <div class="sector-power ${winnable?'ok':''}">Сила противника: ${formatNum(sec.power)}</div>
+        <div class="sector-reward">Награда: ${formatNum(sec.rewardCr)} 💎 · ${formatNum(sec.rewardNan)} ⚙️</div>
+      </div>
+      <div class="gen-buy"><div class="gen-cost">${unlocked?"⚔️ 1":"🔒"}</div></div>`;
+    if(unlocked){ el.addEventListener("click", ()=> startBattle(i)); }
+    sectorListEl.appendChild(el);
+  });
+}
+
+function startBattle(i){
+  if(state.energy <= 0){ showToast("⚡ Недостаточно энергии, подожди восстановления"); return; }
+  ensureAudio();
+  const sec = SECTORS[i];
+  state.energy -= 1;
+  const fp = fleetPower();
+  const playerPower = Math.max(1, fp.total);
+  const winChance = Math.max(0.05, Math.min(0.95, playerPower/(playerPower+sec.power)));
+  const win = Math.random() < winChance;
+
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  overlay.innerHTML = `<div class="modal battle-modal">
+      <div class="vs-row">
+        <div class="vs-side">🚀</div>
+        <div class="vs-txt">VS</div>
+        <div class="vs-side">${sec.icon}</div>
+      </div>
+      <div class="battle-bar-track"><div class="battle-bar-fill" id="battleBarFill"></div></div>
+      <div class="battle-result" id="battleResultTxt">Бой идёт...</div>
+      <button id="modalConfirm" style="display:none;">Забрать награду</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  const fill = overlay.querySelector("#battleBarFill");
+  requestAnimationFrame(()=>{ fill.style.width = win ? "82%" : "18%"; });
+
+  setTimeout(()=>{
+    const resultEl = overlay.querySelector("#battleResultTxt");
+    const btn = overlay.querySelector("#modalConfirm");
+    btn.style.display = "block";
+    let crGain, nanGain, gotCapsule=false;
+    if(win){
+      crGain = sec.rewardCr; nanGain = Math.round(sec.rewardNan*naniteGainMultiplier());
+      resultEl.className = "battle-result win";
+      resultEl.textContent = "🎉 Победа! +" + formatNum(crGain) + " 💎 · +" + formatNum(nanGain) + " ⚙️";
+      state.defeatedSectors = Array.from(new Set([...state.defeatedSectors, i]));
+      state.battleWins += 1;
+      gotCapsule = Math.random() < sec.capsuleChance;
+      if(gotCapsule) resultEl.textContent += " · 🎁 бонусная капсула!";
+      sfxAchievement(); doVibrate([20,40,20]); burstConfetti();
+    } else {
+      crGain = Math.round(sec.rewardCr*0.25); nanGain = 0;
+      resultEl.className = "battle-result lose";
+      resultEl.textContent = "💥 Поражение. Утешительный приз: +" + formatNum(crGain) + " 💎";
+      doVibrate([10,10,10]);
+    }
+    btn.addEventListener("click", ()=>{
+      addCrystals(crGain);
+      state.nanites += nanGain;
+      if(gotCapsule && state.crystals >= 0){
+        const pool = CARDS.filter(c=>c.rarity===rollRarity());
+        const card = pool[Math.floor(Math.random()*pool.length)] || CARDS[0];
+        const owned = state.cards[card.id];
+        if(!owned){ state.cards[card.id] = { level:1, shards:0 }; }
+        else{ owned.shards += RARITY_SHARDS[card.rarity]; }
+      }
+      overlay.remove();
+      checkAchievements(); checkQuests();
+      renderAll(); saveState();
+    });
+  }, 1400);
+}
+
 function renderAll(){
   renderTopBar();
   renderGenerators();
@@ -862,6 +1331,11 @@ function renderAll(){
   renderStats();
   renderCombo();
   renderBuffChip();
+  renderFleetSummary();
+  renderShips();
+  renderCards();
+  renderEnergy();
+  renderSectors();
 }
 
 /* ================= ACTIONS ================= */
@@ -965,7 +1439,7 @@ function handleClick(e){
   state.bestCombo = Math.max(state.bestCombo, comboCount);
 
   let gain = clickPower();
-  let isCrit = Math.random() < 0.06;
+  let isCrit = Math.random() < critChance();
   if(isCrit) gain *= 10;
 
   addCrystals(gain);
@@ -1222,6 +1696,16 @@ document.querySelectorAll(".buy-modes button").forEach(btn=>{
   });
 });
 
+document.querySelectorAll(".subtabs button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".subtabs button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".subpanel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("sub-"+btn.dataset.sub).classList.add("active");
+  });
+});
+$("#btnCapsule").addEventListener("click", openCapsule);
+
 prestigeBtn.addEventListener("click", doPrestige);
 coreBtn.addEventListener("click", handleClick);
 
@@ -1300,11 +1784,24 @@ function tick(){
     renderBuffChip();
   }
 
+  if(state.energy < ENERGY_MAX){
+    const regenSec = energyRegenSeconds();
+    const elapsed = (Date.now()-state.lastEnergyTs)/1000;
+    if(elapsed >= regenSec){
+      const gained = Math.floor(elapsed/regenSec);
+      state.energy = Math.min(ENERGY_MAX, state.energy+gained);
+      state.lastEnergyTs += gained*regenSec*1000;
+    }
+  }
+
   checkAchievements();
   renderTopBar();
 }
 setInterval(tick, TICK_MS);
-setInterval(()=>{ renderGenerators(); renderUpgrades(); renderQuests(); renderPrestige(); renderStats(); }, 1000);
+setInterval(()=>{
+  renderGenerators(); renderUpgrades(); renderQuests(); renderPrestige(); renderStats();
+  renderFleetSummary(); renderShips(); renderEnergy(); renderSectors();
+}, 1000);
 setInterval(saveState, 5000);
 window.addEventListener("beforeunload", saveState);
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) saveState(); });
